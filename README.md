@@ -14,7 +14,7 @@ Foundation kickoff — not the full 5-week course artifact yet.
 - Route Handlers under `/api/auth/*` and `/api/notes/*`
 - Prisma + SQLite persistence with ownership (`userId`)
 - Docs: request-flow Mermaid in [`docs/architecture.md`](./docs/architecture.md)
-- Playwright smoke folder ready for vợ to extend
+- Playwright E2E + API suite on critical auth/notes paths (see [`docs/smoke.md`](./docs/smoke.md))
 
 **Auth is a stub — replace before production.** Passwords are plain text in the seed for learning speed.
 
@@ -30,7 +30,7 @@ Browser → proxy.ts (auth gate) → App Router pages / Route Handlers → Prism
 | Validation | Zod |
 | Auth | Signed JWT httpOnly cookie (`notes_session`) |
 | DB | Prisma + SQLite (`prisma/dev.db`) |
-| Tests | Playwright (`e2e/`) — smoke only for now |
+| Tests | Playwright (`e2e/` + `e2e/api/`) — E2E critical paths + Route Handler API |
 
 See [`docs/architecture.md`](./docs/architecture.md) for GET/POST notes sequence diagrams and error table.
 
@@ -56,7 +56,23 @@ Useful scripts:
 | `npm run lint` | ESLint |
 | `npm run db:migrate` | Apply Prisma migrations |
 | `npm run db:seed` | Seed demo user + welcome note |
-| `npm run test:e2e` | Playwright smoke (starts its own webServer) |
+| `npm run test:e2e` | Full Playwright suite (starts its own webServer) |
+| `npm run test:e2e:smoke` | `@smoke` subset only |
+| `npm run test:e2e:ui` | Playwright UI mode |
+
+## Playwright + API tests
+
+Prerequisite: migrate + seed once (demo user `demo@example.com` / `demo123`).
+
+```bash
+npx prisma migrate deploy   # or: npm run db:migrate
+npm run db:seed
+npx playwright install chromium   # first machine only
+npm run test:e2e
+npx playwright show-report        # HTML report after a run
+```
+
+Coverage inventory and anti-flake notes: [`docs/smoke.md`](./docs/smoke.md), [`docs/test-strategy.md`](./docs/test-strategy.md).
 
 ## Database — SQLite now, Neon later
 
@@ -107,7 +123,7 @@ _No LLM code in this PR._
 - Auth stub (no hashing, no email verify, no OAuth)
 - Single demo user seed
 - No rate limiting / CSRF token beyond SameSite cookie
-- Playwright suite is smoke-only
+- Playwright is Chromium-only for now (CI matrix comes later)
 
 ## License
 
