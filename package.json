@@ -12,13 +12,17 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:reset": "prisma migrate reset --force",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "test:unit": "tsx --test src/lib/ai/tools.test.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@ai-sdk/openai": "^4.0.130",
+    "@ai-sdk/react": "^4.0.196",
     "@prisma/client": "^6.19.3",
+    "ai": "^7.1.1",
     "jose": "^6.3.0",
     "next": "16.5.0",
     "react": "19.3.1",

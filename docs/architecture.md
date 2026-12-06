@@ -8,7 +8,8 @@ Short foundation notes for Plan C week 1–4 kickoff. Keep English tech terms.
 2. **Auth:** Signed JWT cookie session stub (`notes_session`) with one seeded demo user. Not production-ready; no password hashing, no OAuth.
 3. **API style:** Next.js Route Handlers under `/api/*` with Zod validation and unified `{ error, code }` errors.
 4. **Persistence:** Prisma + SQLite locally. Ownership via `Note.userId`. Swap to Neon Postgres later without changing handlers much.
-5. **Edge gate:** Next.js 16 `proxy.ts` (formerly middleware) redirects guests from `/notes/*` and returns `401` on `/api/notes/*`.
+5. **Edge gate:** Next.js 16 `proxy.ts` (formerly middleware) redirects guests from `/notes/*` and returns `401` on `/api/notes/*` and `/api/ai/*`.
+6. **AI:** Product panel uses Vercel AI SDK `streamText` + Zod tools (`searchNotes`, `getNote`, `applyTags`, `createNote`). Writes require `toolApproval` confirm. Missing `OPENAI_API_KEY` → graceful 503.
 
 ## Request flow — GET /api/notes
 
@@ -66,6 +67,8 @@ sequenceDiagram
 | 401 | UNAUTHORIZED | Redirect to `/login` (pages) or show login error (API) |
 | 400 | VALIDATION_ERROR | Inline form error from `error` field |
 | 404 | NOT_FOUND | Note detail `not-found` UI |
+| 429 | RATE_LIMITED | AI panel shows rate-limit error |
+| 503 | AI_UNAVAILABLE | AI panel unavailable banner (no key / provider down) |
 | 500 | INTERNAL_ERROR | Generic failure message; no stack leak |
 
 ## Auth decision (session cookie)

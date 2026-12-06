@@ -1,4 +1,5 @@
 import { AuthRequiredError, requireUser } from "@/lib/auth";
+import { normalizeTags, parseTags } from "@/lib/ai/tags";
 import { prisma } from "@/lib/db";
 import { apiError } from "@/lib/errors";
 import { updateNoteSchema } from "@/lib/validations";
@@ -7,17 +8,27 @@ type RouteContext = {
   params: Promise<{ id: string }>;
 };
 
+const noteSelect = {
+  id: true,
+  title: true,
+  body: true,
+  tags: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
+
 async function findOwnedNote(id: string, userId: string) {
   return prisma.note.findFirst({
     where: { id, userId },
-    select: {
-      id: true,
-      title: true,
-      body: true,
-      createdAt: true,
-      updatedAt: true,
-    },
+    select: noteSelect,
   });
+}
+
+function serializeNote<T extends { tags: string }>(note: T) {
+  return {
+    ...note,
+    tags: parseTags(note.tags),
+  };
 }
 
 export async function GET(_request: Request, context: RouteContext) {
@@ -28,7 +39,7 @@ export async function GET(_request: Request, context: RouteContext) {
     if (!note) {
       return apiError(404, "NOT_FOUND", "Note not found");
     }
-    return Response.json({ note });
+    return Response.json({ note: serializeNote(note) });
   } catch (error) {
     if (error instanceof AuthRequiredError) {
       return apiError(401, "UNAUTHORIZED", "Authentication required");
@@ -70,17 +81,18 @@ export async function PATCH(request: Request, context: RouteContext) {
       data: {
         ...(parsed.data.title !== undefined ? { title: parsed.data.title } : {}),
         ...(parsed.data.body !== undefined ? { body: parsed.data.body } : {}),
+        ...(parsed.data.tags !== undefined
+          ? {
+              tags: normalizeTags(
+                parsed.data.tags.split(",").map((tag) => tag.trim()),
+              ),
+            }
+          : {}),
       },
-      select: {
-        id: true,
-        title: true,
-        body: true,
-        createdAt: true,
-        updatedAt: true,
-      },
+      select: noteSelect,
     });
 
-    return Response.json({ note });
+    return Response.json({ note: serializeNote(note) });
   } catch (error) {
     if (error instanceof AuthRequiredError) {
       return apiError(401, "UNAUTHORIZED", "Authentication required");

@@ -9,6 +9,7 @@ type NoteEditorProps = {
     id: string;
     title: string;
     body: string;
+    tags: string[];
   };
 };
 
@@ -25,12 +26,13 @@ export function NoteEditor({ note }: NoteEditorProps) {
     const formData = new FormData(event.currentTarget);
     const title = String(formData.get("title") ?? "");
     const body = String(formData.get("body") ?? "");
+    const tags = String(formData.get("tags") ?? "");
 
     startTransition(async () => {
       const response = await fetch(`/api/notes/${note.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, body }),
+        body: JSON.stringify({ title, body, tags }),
       });
       const payload = (await response.json().catch(() => null)) as
         | { error?: string }
@@ -81,6 +83,14 @@ export function NoteEditor({ note }: NoteEditorProps) {
         rows={12}
         className="rounded-md border border-zinc-300 px-3 py-2 text-sm leading-6"
       />
+      <label className="flex flex-col gap-1 text-sm text-zinc-700">
+        Tags (comma-separated)
+        <input
+          name="tags"
+          defaultValue={note.tags.join(", ")}
+          className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
+        />
+      </label>
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
       {message ? <p className="text-sm text-emerald-700">{message}</p> : null}
       <div className="flex gap-2">
