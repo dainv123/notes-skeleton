@@ -43,7 +43,8 @@ export default async function HomePage() {
 
       <ul className="list-disc space-y-1 pl-5 text-sm text-zinc-600">
         <li>Demo login: demo@example.com / demo123</li>
-        <li>Protected routes: /notes/* and /api/notes/*</li>
+        <li>Protected routes: /notes/*, /api/notes/*, /api/ai/*</li>
+        <li>AI assist panel: summarize / tags / draft note (needs OPENAI_API_KEY)</li>
         <li>Local DB: Prisma + SQLite (swap path to Neon documented in README)</li>
       </ul>
     </div>

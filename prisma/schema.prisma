@@ -24,6 +24,8 @@ model Note {
   id        String   @id @default(cuid())
   title     String
   body      String   @default("")
+  /// Comma-separated tags (e.g. "work,ideas"). Updated via AI confirm or PATCH.
+  tags      String   @default("")
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())

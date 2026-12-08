@@ -3,7 +3,9 @@ export type ErrorCode =
   | "FORBIDDEN"
   | "NOT_FOUND"
   | "VALIDATION_ERROR"
-  | "INTERNAL_ERROR";
+  | "RATE_LIMITED"
+  | "INTERNAL_ERROR"
+  | "AI_UNAVAILABLE";
 
 export type ApiErrorBody = {
   error: string;
@@ -34,6 +36,10 @@ export function statusForCode(code: ErrorCode): number {
       return 404;
     case "VALIDATION_ERROR":
       return 400;
+    case "RATE_LIMITED":
+      return 429;
+    case "AI_UNAVAILABLE":
+      return 503;
     case "INTERNAL_ERROR":
       return 500;
     default: {

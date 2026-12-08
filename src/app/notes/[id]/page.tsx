@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { NoteEditor } from "@/components/note-editor";
+import { NotesAiPanel } from "@/components/notes-ai-panel";
+import { parseTags } from "@/lib/ai/tags";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
@@ -28,11 +30,13 @@ export default async function NoteDetailPage({ params }: NoteDetailPageProps) {
       <Link href="/notes" className="text-sm text-zinc-600 hover:text-zinc-900">
         ← Back to notes
       </Link>
+      <NotesAiPanel noteId={note.id} noteTitle={note.title} />
       <NoteEditor
         note={{
           id: note.id,
           title: note.title,
           body: note.body,
+          tags: parseTags(note.tags),
         }}
       />
     </div>

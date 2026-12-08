@@ -15,6 +15,13 @@ Use after `npm run db:seed` and `npm run dev`.
 2. Visit `/notes` → redirect to `/login`.
 3. `GET /api/notes` without cookie → `401` with `{ code: "UNAUTHORIZED" }`.
 
+## AI panel
+
+1. After login, `/notes` shows the **AI assist** panel.
+2. Without `OPENAI_API_KEY` → unavailable banner; create/edit notes still work.
+3. With key → Summarize / Suggest tags / Draft new note; confirm before writes.
+4. `GET /api/ai/status` without cookie → `401`.
+
 ## Playwright
 
-Minimal automated smoke lives in `e2e/smoke.spec.ts`. Extend from there (API tests, ownership cases) without blocking this foundation PR.
+Smoke lives in `e2e/smoke.spec.ts` (login + AI panel presence + AI auth). Unit tool tests: `npm run test:unit`.

@@ -9,9 +9,10 @@ export async function proxy(request: NextRequest) {
 
   const isNotesPage = pathname.startsWith("/notes");
   const isNotesApi = pathname.startsWith("/api/notes");
+  const isAiApi = pathname.startsWith("/api/ai");
 
-  if ((isNotesPage || isNotesApi) && !user) {
-    if (isNotesApi) {
+  if ((isNotesPage || isNotesApi || isAiApi) && !user) {
+    if (isNotesApi || isAiApi) {
       return NextResponse.json(
         { error: "Authentication required", code: "UNAUTHORIZED" },
         { status: 401 },
@@ -26,5 +27,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/notes/:path*", "/api/notes/:path*"],
+  matcher: ["/notes/:path*", "/api/notes/:path*", "/api/ai/:path*"],
 };
